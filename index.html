@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Training Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --pink: #ff4d94; --bg: #fff5f8; }
+        body { font-family: 'Pyidaungsu', sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        header { text-align: center; margin-bottom: 20px; background: white; padding: 15px; border-radius: 15px; }
+        h2 { color: var(--pink); margin: 0; }
+
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .card { 
+            background: white; border-radius: 12px; padding: 20px 10px; text-align: center;
+            border: 1px solid #ffc2d1; cursor: pointer;
+        }
+        .card i { font-size: 25px; color: var(--pink); margin-bottom: 8px; }
+
+        /* Detail View */
+        #detail-view { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: white; z-index: 1000; padding: 20px; box-sizing: border-box; overflow-y: auto;
+        }
+        .back-btn { background: #333; color: white; border: none; padding: 10px 15px; border-radius: 8px; margin-bottom: 20px; }
+        
+        /* Edit Mode Styles */
+        textarea { width: 100%; height: 150px; padding: 10px; margin-top: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; }
+        input[type="text"] { width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; border: 1px solid #ccc; }
+        .save-btn { background: var(--pink); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; margin-top: 15px; font-weight: bold; }
+        
+        .display-text { font-size: 16px; line-height: 1.8; white-space: pre-wrap; margin-top: 15px; padding: 10px; background: #f9f9f9; border-radius: 8px; }
+        .display-img { width: 100%; border-radius: 10px; margin-top: 15px; }
+        .edit-label { font-size: 12px; color: #888; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>🌸 လူသစ်လေးများအတွက် လမ်းညွှန် 🌸</h2>
+</header>
+
+<div class="grid" id="menu-container"></div>
+
+<div id="detail-view">
+    <button class="back-btn" onclick="closeDetail()">⬅ နောက်သို့</button>
+    <h2 id="view-title" style="color: var(--pink);"></h2>
+
+    <span class="edit-label">လမ်းညွှန်စာသား ရိုက်ထည့်ရန်:</span>
+    <textarea id="edit-content" placeholder="ဒီနေရာမှာ လမ်းညွှန်စာတွေကို စိတ်ကြိုက်ရိုက်ထည့်ပါ..."></textarea>
+    
+    <span class="edit-label">ပုံ Link ထည့်ရန် (Optional):</span>
+    <input type="text" id="edit-img-url" placeholder="https://example.com/image.jpg">
+    
+    <button class="save-btn" onclick="saveData()">Save လုပ်မည် (သိမ်းဆည်းရန်)</button>
+
+    <hr style="margin-top: 30px; opacity: 0.2;">
+    <p style="font-weight: bold; color: #555;">Preview (လူသစ်လေးတွေ မြင်ရမယ့်ပုံစံ):</p >
+    <div id="display-body" class="display-text"></div>
+    <div id="image-area"></div>
+</div>
+
+<script>
+    const topics = [
+        "စာရင်းတွက်နည်း", "Replyဖြေနည်း", "အမ်းငွေ တွက်နည်း", "ယွမ်ကြိုဝယ်တွက်နည်း",
+        "ငွေစာရင်းမှတ်နည်း", "အမ်းငွေအမ်းနည်း", "အာလီပေးငွေဝယ်နည်း", "လမ်းကြောင်းကြည့်နည်း", "EMZစာရင်းတွက်နည်း"
+    ];
+
+    let currentTopic = "";
+    const container = document.getElementById('menu-container');
+
+    // Create buttons
+    topics.forEach(title => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<i class="fas fa-book-open"></i><p>${title}</p >`;
+        div.onclick = () => openDetail(title);
+        container.appendChild(div);
+    });
+
+    function openDetail(title) {
+        currentTopic = title;
+        document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('view-title').innerText = title;
+        
+        // အရင်သိမ်းထားတဲ့ data တွေရှိရင် ပြန်ဆွဲထုတ်မယ်
+        const savedData = JSON.parse(localStorage.getItem(title)) || { content: "", img: "" };
+        
+        document.getElementById('edit-content').value = savedData.content;
+        document.getElementById('edit-img-url').value = savedData.img;
+        
+        updatePreview(savedData.content, savedData.img);
+    }
+
+    function saveData() {
+        const content = document.getElementById('edit-content').value;
+        const img = document.getElementById('edit-img-url').value;
+        
+        const dataToSave = { content, img };
+        localStorage.setItem(currentTopic, JSON.stringify(dataToSave));
+        
+        updatePreview(content, img);
+        alert("သိမ်းဆည်းပြီးပါပြီ။");
+    }
+
+    function updatePreview(content, img) {
+        document.getElementById('display-body').innerText = content || "စာသားမရှိသေးပါ။";
+        const imgArea = document.getElementById('image-area');
+        imgArea.innerHTML = img ? `< img src="${img}" class="display-img">` : '';
+    }
+
+    function closeDetail() {
+        document.getElementById('detail-view').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
